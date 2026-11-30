@@ -1,3 +1,36 @@
+# Twitch Explorer
+
+Experimental Android app for browsing and playing live Twitch streams without
+signing in. It provides popular categories, language filters, channel search and
+local favorites. This is a GPL-3.0 derivative of
+[Twire](https://github.com/twireapp/Twire), whose original README follows below.
+It uses Twire's stream URL resolution and AndroidX Media3 for playback.
+
+The anonymous catalogue and playback use unofficial Twitch web APIs. Twitch can
+change or restrict them at any time. The directory returns up to 30 streams per
+page and currently rejects additional anonymous pages on some requests. Anonymous
+channel search returns only the first matching results; category selection lists
+the 100 most popular categories. Combining a channel search with filters filters
+those returned search results, not the whole catalogue. The favorites view
+filters only locally saved channels.
+
+The app contacts Twitch and its image/video delivery services directly; they
+receive the device's IP address. This app is not affiliated with Twitch.
+
+## Build Twitch Explorer
+
+Requires JDK 17, Android SDK platform 36, and Android SDK build tools.
+
+```sh
+ANDROID_HOME=/path/to/sdk ./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/TwitchExplorer-0.1.apk
+```
+
+The debug APK uses the local Android debug signing key. Keep the same key for
+future updates. Android TV hardware has not yet been tested.
+
+## Original Twire README
+
 <h1><img height="40" align="top" src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png"> Twire</h1>
 
 [![Latest GitHub release](https://img.shields.io/github/v/release/twireapp/Twire)](https://github.com/twireapp/Twire/releases/)

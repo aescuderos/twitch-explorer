@@ -14,11 +14,11 @@ android {
     ndkVersion = "25.0.8775105"
 
     defaultConfig {
-        applicationId = "com.perflyst.twire"
+        applicationId = "com.twitchexplorer"
         minSdk = 21
         targetSdk = 35
-        versionCode = 538
-        versionName = "2.12.3"
+        versionCode = 1
+        versionName = "0.1"
 
         vectorDrawables.useSupportLibrary = true
 
@@ -34,19 +34,17 @@ android {
                     "proguard-rules.pro"
                 )
             )
-            resValue("string", "app_name", "Twire")
+            resValue("string", "app_name", "Twitch Explorer")
             signingConfig = signingConfigs.getByName("debug")
         }
         debug {
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = "-DEBUG"
-            resValue("string", "app_name", "Twire Debug")
+            resValue("string", "app_name", "Twitch Explorer")
         }
     }
 
     applicationVariants.all {
         outputs.all {
-            (this as BaseVariantOutputImpl).outputFileName = "Twire-${versionName}.apk"
+            (this as BaseVariantOutputImpl).outputFileName = "TwitchExplorer-${versionName}.apk"
         }
     }
 
