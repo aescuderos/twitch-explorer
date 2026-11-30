@@ -1,1 +1,0 @@
-Mendukung VOD dengan pemutar ulang obrolan, emotes khusus (BTTV, FFZ, dan 7TV) dan mode picture-in-picture.

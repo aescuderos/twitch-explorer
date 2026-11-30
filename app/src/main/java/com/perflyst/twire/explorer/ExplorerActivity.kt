@@ -23,21 +23,14 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.bumptech.glide.Glide
 import com.perflyst.twire.R
-import com.perflyst.twire.misc.SecretKeys
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import org.json.JSONArray
 import java.io.IOException
 import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
 
 class ExplorerActivity : Activity() {
     private val worker = Executors.newSingleThreadExecutor()
-    private val client = OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS)
-        .readTimeout(15, TimeUnit.SECONDS).build()
+    private val api = TwitchApi()
     private lateinit var grid: GridLayout
     private lateinit var status: TextView
     private lateinit var retry: Button
@@ -177,7 +170,7 @@ class ExplorerActivity : Activity() {
         categoryButton.isEnabled = false
         worker.execute {
             try {
-                val data = graphQL("query { games(first: 100) { edges { node { name displayName } } } }", JSONObject())
+                val data = api.graphQL("query { games(first: 100) { edges { node { name displayName } } } }", JSONObject())
                 val edges = data.getJSONObject("games").getJSONArray("edges")
                 val names = mutableListOf("Todas las categorías")
                 val values = mutableListOf<String?>(null)
@@ -233,24 +226,6 @@ class ExplorerActivity : Activity() {
         loadPage()
     }
 
-    private fun graphQL(query: String, variables: JSONObject): JSONObject {
-        val body = JSONObject().put("query", query).put("variables", variables)
-            .toString().toRequestBody("application/json".toMediaType())
-        val request = Request.Builder().url("https://gql.twitch.tv/gql")
-            .header("Client-ID", SecretKeys.TWITCH_WEB_CLIENT_ID).post(body).build()
-        val response = client.newCall(request).execute().use {
-            if (!it.isSuccessful) throw IOException("HTTP ${it.code}")
-            JSONObject(it.body?.string() ?: throw IOException("Respuesta vacía"))
-        }
-        if (response.has("errors")) {
-            val error = response.getJSONArray("errors").getJSONObject(0)
-            if (error.optJSONObject("extensions")?.optString("code") == "IntegrityCheckFailed")
-                throw IOException("Twitch limita páginas adicionales sin iniciar sesión.")
-            throw IOException("Error del catálogo de Twitch.")
-        }
-        return response.getJSONObject("data")
-    }
-
     private fun loadPage() {
         if (loading || !hasMore || isFinishing) return
         loading = true
@@ -277,7 +252,7 @@ class ExplorerActivity : Activity() {
                         }
                     """.trimIndent()
                     for (chunk in savedFavorites.chunked(30)) {
-                        val users = graphQL(query, JSONObject().put("logins", JSONArray(chunk))).getJSONArray("users")
+                        val users = api.graphQL(query, JSONObject().put("logins", JSONArray(chunk))).getJSONArray("users")
                         val found = mutableSetOf<String>()
                         for (i in 0 until users.length()) {
                             val user = users.optJSONObject(i) ?: continue
@@ -314,7 +289,7 @@ class ExplorerActivity : Activity() {
                           }
                         }
                     """.trimIndent()
-                    val edges = graphQL(query, JSONObject().put("q", searchText))
+                    val edges = api.graphQL(query, JSONObject().put("q", searchText))
                         .getJSONObject("searchFor").getJSONObject("channels").getJSONArray("edges")
                     for (i in 0 until edges.length()) {
                         val user = edges.getJSONObject(i).getJSONObject("item")
@@ -342,7 +317,7 @@ class ExplorerActivity : Activity() {
                         else "query(${'$'}after: Cursor, ${'$'}game: String!) { game(name: ${'$'}game) { $selection } }"
                     val variables = JSONObject().put("after", after ?: JSONObject.NULL)
                     if (selectedCategory != null) variables.put("game", selectedCategory)
-                    val result = graphQL(query, variables)
+                    val result = api.graphQL(query, variables)
                     val directory = if (selectedCategory == null) result else result.getJSONObject("game")
                     val data = directory.getJSONObject("streams")
                     val edges = data.getJSONArray("edges")

@@ -1,1 +1,0 @@
-Stöder VODs med chattuppspelning, anpassade emotes (BTTV, FFZ och 7TV) och bild-i-bild-läge.

@@ -23,11 +23,11 @@ import androidx.media3.common.C
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.perflyst.twire.R
-import com.perflyst.twire.tasks.GetStreamURL
 import java.util.concurrent.Executors
 
 class PlayerActivity : Activity() {
     private val worker = Executors.newSingleThreadExecutor()
+    private val api = TwitchApi()
     private lateinit var playerView: PlayerView
     private lateinit var status: TextView
     private lateinit var controls: LinearLayout
@@ -113,9 +113,7 @@ class PlayerActivity : Activity() {
         showControls()
         worker.execute {
             try {
-                val qualities = GetStreamURL(login, null, "site", "", false).call()
-                val url = qualities[GetStreamURL.QUALITY_AUTO]?.url
-                    ?: throw IllegalStateException("No se encontró la emisión")
+                val url = api.streamUrl(login)
                 runOnUiThread {
                     if (!started || isFinishing || requestGeneration != generation) return@runOnUiThread
                     player = ExoPlayer.Builder(this).build().also { playback ->
